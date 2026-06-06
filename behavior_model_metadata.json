@@ -1,0 +1,60 @@
+{
+  "model_type": "behavioral_hybrid_dns_detection",
+  "behavior_feature_cols": [
+    "query_count",
+    "unique_query_count",
+    "unique_query_ratio",
+    "repeated_query_ratio",
+    "unique_subdomain_count",
+    "unique_subdomain_ratio",
+    "duration",
+    "query_rate",
+    "mean_time_gap",
+    "std_time_gap",
+    "min_time_gap",
+    "max_time_gap",
+    "mean_query_len",
+    "max_query_len",
+    "std_query_len",
+    "mean_entropy",
+    "max_entropy",
+    "std_entropy",
+    "mean_digit_ratio",
+    "max_digit_ratio",
+    "mean_unique_char_ratio",
+    "max_unique_char_ratio",
+    "count_A",
+    "count_AAAA",
+    "count_CNAME",
+    "count_TXT",
+    "count_NULL",
+    "count_MX",
+    "count_SRV",
+    "txt_ratio",
+    "cname_ratio",
+    "null_ratio",
+    "mx_ratio",
+    "srv_ratio"
+  ],
+  "behavior_iso_threshold": 0.06107502007962229,
+  "behavior_xgb_threshold": 0.6980927586555481,
+  "behavior_hybrid_threshold": 0.7312672481955486,
+  "hybrid_xgb_weight": 0.8,
+  "hybrid_iso_weight": 0.2,
+  "iso_min": -0.23660603355873533,
+  "iso_max": 0.15664130237244978,
+  "window_definition": "100 DNS events per source PCAP window",
+  "labels": {
+    "0": "benign",
+    "1": "dns_tunnel_attack"
+  },
+  "benign_groups": [
+    "normal",
+    "wildcard"
+  ],
+  "attack_groups": [
+    "tunnel",
+    "unkownTunnel",
+    "crossEndPoint"
+  ]
+}

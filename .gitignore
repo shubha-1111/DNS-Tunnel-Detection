@@ -1,0 +1,23 @@
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Local/editor files
+.env
+.env.*
+.idea/
+.vscode/
+*.log
+
+# Streamlit local state
+.streamlit/secrets.toml
+
+# Temporary exports and reports
+temp_*/
+*.tmp
+*.bak
+

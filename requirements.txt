@@ -1,0 +1,12 @@
+Flask
+joblib
+numpy
+pandas
+scikit-learn
+xgboost
+streamlit
+shap
+matplotlib
+plotly
+scipy
+graphviz

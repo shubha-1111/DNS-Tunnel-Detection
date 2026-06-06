@@ -1,0 +1,78 @@
+{
+  "model_type": "xgboost_primary_with_iso_anomaly_explanation",
+  "final_decision_model": "xgboost",
+  "anomaly_explanation_model": "isolation_forest",
+  "xgb_feature_cols": [
+    "query_len",
+    "num_labels",
+    "longest_label",
+    "avg_label_len",
+    "entropy",
+    "digit_ratio",
+    "alpha_ratio",
+    "unique_char_ratio",
+    "vowel_ratio",
+    "dash_count",
+    "underscore_count",
+    "dot_count",
+    "max_digit_run",
+    "max_alpha_run",
+    "leftmost_label_len",
+    "subdomain_depth",
+    "subdomain_len_before_domain",
+    "hex_ratio",
+    "base32_ratio",
+    "longest_consonant_run",
+    "repeated_label_count",
+    "suspicious_label_count",
+    "digit_alpha_ratio",
+    "bigram_diversity",
+    "trigram_diversity"
+  ],
+  "iso_feature_cols": [
+    "query_len",
+    "num_labels",
+    "longest_label",
+    "avg_label_len",
+    "entropy",
+    "unique_char_ratio",
+    "digit_ratio",
+    "vowel_ratio",
+    "leftmost_label_len",
+    "subdomain_depth",
+    "subdomain_len_before_domain",
+    "hex_ratio",
+    "base32_ratio",
+    "longest_consonant_run",
+    "suspicious_label_count",
+    "bigram_diversity",
+    "trigram_diversity"
+  ],
+  "xgb_threshold": 0.6685243248939514,
+  "iso_threshold": -0.14182023993702875,
+  "labels": {
+    "0": "benign",
+    "1": "dns_tunnel_attack"
+  },
+  "xgboost_training_groups": {
+    "benign": [
+      "normal",
+      "wildcard"
+    ],
+    "attack": [
+      "tunnel",
+      "unkownTunnel",
+      "crossEndPoint"
+    ]
+  },
+  "isolation_forest_training_groups": {
+    "benign_only": [
+      "normal",
+      "wildcard"
+    ]
+  },
+  "decision_logic": {
+    "final_prediction": "Use XGBoost probability and xgb_threshold",
+    "anomaly_explanation": "Use IsolationForest anomaly score and iso_threshold only as supporting explanation"
+  }
+}

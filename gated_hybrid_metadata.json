@@ -1,0 +1,54 @@
+{
+  "model_type": "gated_hybrid",
+  "feature_cols": [
+    "query_len",
+    "num_labels",
+    "longest_label",
+    "avg_label_len",
+    "entropy",
+    "digit_ratio",
+    "alpha_ratio",
+    "unique_char_ratio",
+    "vowel_ratio",
+    "dash_count",
+    "underscore_count",
+    "dot_count",
+    "max_digit_run",
+    "max_alpha_run",
+    "leftmost_label_len",
+    "subdomain_depth",
+    "subdomain_len_before_domain",
+    "hex_ratio",
+    "base32_ratio",
+    "longest_consonant_run",
+    "repeated_label_count",
+    "suspicious_label_count",
+    "digit_alpha_ratio",
+    "bigram_diversity",
+    "trigram_diversity"
+  ],
+  "xgb_threshold": 0.33919915556907654,
+  "gated_xgb_low": 0.3,
+  "gated_xgb_high": 0.7,
+  "iso_threshold": 0.05098048759188145,
+  "labels": {
+    "0": "benign",
+    "1": "dns_tunnel_attack"
+  },
+  "decision_logic": {
+    "xgb_score <= gated_xgb_low": "benign",
+    "xgb_score >= gated_xgb_high": "attack",
+    "otherwise": "use IsolationForest anomaly decision"
+  },
+  "training_groups": {
+    "xgboost": [
+      "normal",
+      "wildcard",
+      "tunnel"
+    ],
+    "isolation_forest": [
+      "normal",
+      "wildcard"
+    ]
+  }
+}
