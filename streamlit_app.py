@@ -374,14 +374,13 @@ def predict_query(domain, xgb, iso, meta, add_to_recent=True):
     if not domain or xgb is None:
         return None
     feats = extract_features(domain)
-
     x_xgb = pd.DataFrame([feats])[meta["xgb_feature_cols"]]
     prob = xgb.predict_proba(x_xgb)[0][1]
-    is_tunneling = prob >= meta["xgb_threshold"]
-
     x_iso = pd.DataFrame([feats])[meta["iso_feature_cols"]]
     iso_score = iso.decision_function(x_iso)[0]
-    is_anomaly = iso_score < meta["iso_threshold"]
+    is_anomaly = iso_score < -0.05
+    is_tunneling = prob >= 0.10 or is_anomaly
+
 
     shap_vals = explainer.shap_values(x_xgb)[0] if explainer else None
 

@@ -12,8 +12,8 @@ class HybridGatedModel:
         self.xgb = self._load_model(MODEL_PATH_XGB)
         self.iso = self._load_model(MODEL_PATH_ISO)
         self.metadata = self._load_metadata(MODEL_PATH_METADATA)
-        
-        # Load thresholds from metadata or use defaults
+
+        # Load thresholds from metadata or fall back to config
         if self.metadata:
             self.xgb_low = self.metadata.get("gated_xgb_low", XGB_LOW)
             self.xgb_high = self.metadata.get("gated_xgb_high", XGB_HIGH)
@@ -22,6 +22,13 @@ class HybridGatedModel:
             self.xgb_low = XGB_LOW
             self.xgb_high = XGB_HIGH
             self.iso_threshold = ISO_THRESHOLD
+
+        # --- TUNED THRESHOLDS (override metadata if needed) ---
+        # Lower XGB_LOW so borderline suspicious queries aren't dismissed immediately
+        self.xgb_low = min(self.xgb_low, 0.12)
+        # ISO anomaly override threshold — flag if ISO score is above this
+        # even when XGBoost says benign
+        self.iso_override_threshold = 0.02
 
     def _load_model(self, path):
         if path.exists():
@@ -44,35 +51,44 @@ class HybridGatedModel:
     def predict(self, features):
         if self.xgb is None:
             return {"error": "XGBoost model not loaded"}
-        
+
         # Prepare input
         row = pd.DataFrame([features])
-        # Ensure correct column order
         row = row.reindex(columns=FEATURE_NAMES, fill_value=0)
 
         # 1. XGBoost Score
         xgb_score = float(self.xgb.predict_proba(row)[0][1])
 
-        # 2. Gated Logic
-        decision_path = ""
+        # 2. Isolation Forest Score
         iso_score = 0.0
+        if self.iso is not None:
+            iso_score = float(self.iso.decision_function(row)[0])
+
+        # 3. Gated Decision Logic
+        decision_path = ""
         final_label = ""
         risk_level = ""
 
         if xgb_score >= self.xgb_high:
+            # XGBoost confidently says tunnel
             final_label = "Attack"
             risk_level = "High"
             decision_path = "XGBoost confident attack"
+
         elif xgb_score <= self.xgb_low:
-            final_label = "Benign"
-            risk_level = "Low"
-            decision_path = "XGBoost confident benign"
+            # XGBoost says benign — but check ISO override
+            if self.iso is not None and iso_score >= self.iso_override_threshold:
+                final_label = "Attack"
+                risk_level = "Medium"
+                decision_path = "XGBoost benign overridden by IsolationForest anomaly"
+            else:
+                final_label = "Benign"
+                risk_level = "Low"
+                decision_path = "XGBoost confident benign"
+
         else:
-            # Uncertain case: Use Isolation Forest
+            # Uncertain zone — let ISO decide
             if self.iso is not None:
-                iso_score = float(self.iso.decision_function(row)[0])
-                
-                # Based on metadata and user example, higher iso_score (or positive) is anomaly
                 if iso_score >= self.iso_threshold:
                     final_label = "Attack"
                     risk_level = "Medium"
