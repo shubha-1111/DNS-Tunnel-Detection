@@ -1,108 +1,135 @@
-# ML-Based DNS Tunneling Detection System
+# 🛡️ CyberShield
+### ML-Based DNS Tunneling Detection System
 
-CyberShield is a Streamlit-based machine learning project for detecting suspicious DNS tunneling behavior from domain/query features and behavioral DNS traffic windows.
 
-The project includes two detection flows:
+CyberShield is a security analytics platform that detects DNS tunneling activity through a layered combination of machine learning classification, anomaly detection, and behavioral traffic analysis.
 
-- **Query Analysis:** classifies a single DNS query/domain using an XGBoost classifier and Isolation Forest anomaly evidence.
-- **Behavioral Analysis:** classifies grouped DNS traffic windows using a weighted hybrid of behavioral XGBoost and Isolation Forest scores.
-- **Batch Demo:** runs multiple DNS queries from a CSV for quick demonstration and review.
+DNS tunneling is a widely used adversarial technique to establish covert communication channels and exfiltrate data while evading traditional network security controls. CyberShield addresses this by analyzing DNS query characteristics and behavioral traffic patterns to distinguish legitimate activity from potential threats — presented through an interactive web dashboard.
 
-## Project Status
+---
 
-This repository contains the cleaned `hybrid_model_2` project files:
+## 🚀 Key Capabilities
 
-- Streamlit application UI
-- Query-level model artifacts and metadata
-- Behavioral hybrid model artifacts and metadata
-- Feature extraction utilities
-- Demo CSV files for query-level and behavioral testing
-- Threshold and model behavior notes
+### 🔍 Query-Level Analysis
+Evaluates individual DNS queries using a trained XGBoost classifier to determine whether observed activity is benign or indicative of tunneling behavior. Extracts lexical and statistical features including:
+- Query length, label count, subdomain depth
+- Shannon entropy, digit ratio, unique character ratio
+- Base32/hex encoding ratios, n-gram diversity
 
-Generated folders such as virtual environments, caches, and temporary project folders are intentionally excluded.
+### 📊 Behavioral Detection
+Analyzes DNS traffic windows across time for pattern-based anomaly detection including:
+- Query frequency and rate irregularities
+- Unique vs. repeated query ratios
+- Entropy statistics across traffic sessions
+- DNS record-type distribution anomalies
 
-## Repository Structure
+### 🧠 Hybrid Detection Architecture
 
-```text
+| Component | Role |
+|---|---|
+| XGBoost Classifier | Supervised classification of query features |
+| Isolation Forest | Unsupervised anomaly scoring |
+| Behavioral Engine | Time-window pattern analysis |
+| Gated Hybrid Fusion | Combined scoring for final verdict |
+
+This layered approach improves resilience against both known tunneling tools and novel evasion techniques.
+
+---
+
+## 🖥️ Dashboard Features
+
+The Streamlit-based interface provides:
+- **Query Analysis** — single domain threat scoring with feature breakdown
+- **Behavioral Analysis** — traffic window classification with anomaly overlay
+- **Batch Demo** — bulk DNS query evaluation from CSV input
+- **Model Explainability** — feature importance and detection rationale
+- **Security Visualizations** — threat score distribution and traffic insights
+
+---
+
+## 🗂️ Repository Structure
+
+```
 .
 ├── core/
-│   ├── config.py
-│   ├── features.py
-│   └── models.py
-├── streamlit_app.py
+│   ├── config.py              # Threshold and path configuration
+│   ├── features.py            # Feature extraction pipeline
+│   └── models.py              # Model loading and inference logic
+├── streamlit_app.py           # Main dashboard application
 ├── requirements.txt
 ├── demo_queries.csv
 ├── USE_IN_BATCH_DEMO_raw_queries.csv
 ├── USE_IN_BEHAVIORAL_ANALYSIS_behavior_windows.csv
 ├── MODEL_THRESHOLD_SUMMARY_AND_ANALYSIS.md
-├── *_metadata.json
-└── *.joblib
+├── *_metadata.json            # Model configuration and thresholds
+└── *.joblib                   # Serialized model artifacts
 ```
 
-## Models Included
+---
 
-### Query-Level Detection
+## 🧰 Technology Stack
 
-- `xgboost_dns_classifier.joblib`
-- `isolation_forest_anomaly.joblib`
-- `dns_model_metadata.json`
+| Layer | Tools |
+|---|---|
+| Language | Python 3.8+ |
+| ML Models | XGBoost, Scikit-Learn, Isolation Forest |
+| Data Processing | Pandas, NumPy |
+| Web Interface | Streamlit |
+| Serialization | Joblib |
 
-The query-level model extracts lexical/statistical DNS features such as query length, label count, entropy, digit ratio, unique character ratio, subdomain depth, Base32/hex ratios, and n-gram diversity.
+---
 
-### Behavioral Hybrid Detection
-
-- `behavioral_xgboost.joblib`
-- `behavioral_isolation_forest.joblib`
-- `behavior_model_metadata.json`
-
-The behavioral model analyzes summarized DNS traffic windows, including query count, unique query ratio, repeated query ratio, query rate, entropy statistics, and DNS record-type ratios.
-
-### Legacy Gated Hybrid Files
-
-- `xgboost_dns_model.joblib`
-- `isolation_forest_dns_model.joblib`
-- `gated_hybrid_metadata.json`
-
-These files are kept for compatibility with the older gated hybrid implementation in `core/models.py`.
-
-## Setup
-
-Create and activate a virtual environment:
+## ⚙️ Installation & Setup
 
 ```bash
+# Clone the repository
+git clone https://github.com/shubha-1111/DNS-Tunnel-Detection.git
+cd DNS-Tunnel-Detection
+
+# Create and activate virtual environment
 python -m venv .venv
-.venv\Scripts\activate
-```
+source .venv/bin/activate        # Mac/Linux
+# .venv\Scripts\activate         # Windows
 
-Install dependencies:
-
-```bash
+# Install dependencies
 pip install -r requirements.txt
-```
 
-## Run The App
-
-```bash
+# Launch the dashboard
 streamlit run streamlit_app.py
 ```
 
-Then open the local Streamlit URL shown in the terminal.
+---
 
-## Demo Inputs
+## 🧪 Demo Inputs
 
-Use these files inside the app:
+| File | Use In |
+|---|---|
+| `demo_queries.csv` | Query Analysis page |
+| `USE_IN_BATCH_DEMO_raw_queries.csv` | Batch Demo page |
+| `USE_IN_BEHAVIORAL_ANALYSIS_behavior_windows.csv` | Behavioral Analysis page |
 
-- `USE_IN_BATCH_DEMO_raw_queries.csv` for the Batch Demo page.
-- `USE_IN_BEHAVIORAL_ANALYSIS_behavior_windows.csv` for the Behavioral Analysis page.
-- `demo_queries.csv` for quick query examples.
+---
 
-## Notes
+## 📌 Applications
 
-- The project is intended for defensive DNS tunneling detection and research.
-- Model predictions should be validated with representative traffic before production use.
-- The included artifacts are demo/research assets, not a replacement for network-level monitoring, logging, and incident response workflows.
+- Security Operations Centers (SOC)
+- Network Traffic Monitoring & Threat Hunting
+- DNS Exfiltration Research
+- Cybersecurity Academic Projects
+- Defensive ML Systems
 
-## Reference
+---
 
-See [`MODEL_THRESHOLD_SUMMARY_AND_ANALYSIS.md`](MODEL_THRESHOLD_SUMMARY_AND_ANALYSIS.md) for model thresholds, decision logic, and feature explanations.
+## 📄 Reference
+
+See [`MODEL_THRESHOLD_SUMMARY_AND_ANALYSIS.md`](MODEL_THRESHOLD_SUMMARY_AND_ANALYSIS.md) for detailed model thresholds, decision logic, and feature explanations.
+
+---
+
+## ⚠️ Disclaimer
+
+This project is intended for educational, research, and defensive cybersecurity purposes only. Users are responsible for ensuring compliance with applicable laws, regulations, and organizational policies.
+
+---
+
 
